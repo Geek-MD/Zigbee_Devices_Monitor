@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.4.3] - 2026-12-02
+
+### Fixed
+
+- The `reinterview_device` action now lets users select a ZHA device or one of its entities directly in Home Assistant. Existing automations that pass the monitor as the target and a ZHA `device_id` in the action data still work.
+
 ## [v0.4.2] - 2026-11-11
 
 ### Fixed

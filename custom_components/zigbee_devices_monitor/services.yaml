@@ -51,19 +51,22 @@ rediscover_unavailable:
 
 reinterview_device:
   name: Re-interview device
-  description: Fully re-interview one ZHA device and verify that at least one enabled entity recovers.
-  target:
-    entity:
-      integration: zigbee_devices_monitor
-      domain: binary_sensor
+  description: Select a ZHA device or one of its entities to re-interview the device and verify recovery.
   fields:
     device_id:
       name: Device
-      description: ZHA device to re-interview.
-      required: true
+      description: ZHA device to re-interview. Leave blank when selecting an entity.
       selector:
         device:
-          integration: zha
+          filter:
+            integration: zha
+    zha_entity_id:
+      name: Device entity
+      description: ZHA entity whose device will be re-interviewed. Leave blank when selecting a device.
+      selector:
+        entity:
+          filter:
+            integration: zha
     tries:
       name: Tries
       description: Number of re-interview attempts.

@@ -20,9 +20,9 @@
 
 A Home Assistant custom integration that monitors Zigbee device availability and exposes a single warning `binary_sensor`.
 
-## v0.4.2 update
+## v0.4.3 update
 
-Fixes recovery actions aborting automations with an unexpected `ValueError` when a device remains unavailable after all re-interview attempts. Both recovery actions now log a warning, create a persistent notification for each device that exhausts its attempts, and expose failure details in `last_rediscover_failures`. Devices remain marked unavailable until their entities actually recover. Existing configuration is preserved.
+The `reinterview_device` action now offers separate selectors for a ZHA device and a ZHA entity. Choose either one to re-interview the device. Existing automations that specify the monitor and a ZHA device ID are still supported.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
@@ -36,7 +36,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 - Rebuilds endpoints, clusters, quirks, bindings, reporting, and entities through ZHA's native re-interview flow.
 - Processes devices sequentially with a configurable pause between devices.
 - Writes one history/logbook entry per successfully recovered device.
-- Uses [Probatio](https://probatio.frenck.dev/) directly for configuration and entity action validation.
+- Uses [Probatio](https://probatio.frenck.dev/) directly for configuration and action validation.
 
 ## 📋 Requirements
 
@@ -122,10 +122,11 @@ The entity action `zigbee_devices_monitor.rediscover_unavailable`:
 
 ### `reinterview_device`
 
-The targeted entity action `zigbee_devices_monitor.reinterview_device`:
+The action `zigbee_devices_monitor.reinterview_device`:
 
-- Must be called with the monitor entity as target.
-- Requires a ZHA `device_id`.
+- In the action editor, fill in either **Device** or **Device entity**. The action re-interviews the whole device in either case.
+- In YAML, provide either `data.device_id` or `data.zha_entity_id`.
+- Existing calls with the monitor as `target.entity_id` and a ZHA `data.device_id` are still supported.
 - Can process the device even if recent activity already removed it from the unavailable list.
 - Supports `tries`, `delay`, and `recovery_timeout` with the same defaults as the bulk action.
 - Emits a recovery result event after verification.
@@ -217,8 +218,6 @@ triggers:
     event_type: zigbee_devices_monitor_device_activity
 actions:
   - action: zigbee_devices_monitor.reinterview_device
-    target:
-      entity_id: binary_sensor.zigbee_devices_warning
     data:
       device_id: "{{ trigger.event.data.device_id }}"
       tries: 2
