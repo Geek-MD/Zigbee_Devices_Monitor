@@ -20,7 +20,7 @@
 
 A Home Assistant custom integration that monitors Zigbee device availability and exposes a single warning `binary_sensor`.
 
-## v0.4.3 update
+## v1.0.0 update
 
 The `reinterview_device` action now offers separate selectors for a ZHA device and a ZHA entity. Choose either one to re-interview the device. Existing automations that specify the monitor and a ZHA device ID are still supported.
 
