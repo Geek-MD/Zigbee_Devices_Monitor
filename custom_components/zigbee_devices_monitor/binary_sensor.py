@@ -30,13 +30,13 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .const import (
     CONF_DEVICE_DELAY,
-    CONF_DEVICE_ID,
     CONF_EXCLUDED_DEVICES,
     CONF_RECOVERY_TIMEOUT,
     CONF_REDISCOVER_DELAY,
     CONF_REDISCOVER_TRIES,
     CONF_SCAN_INTERVAL,
     CONF_UNAVAILABLE_TIMEOUT,
+    DATA_MONITOR,
     DEFAULT_DEVICE_DELAY,
     DEFAULT_NAME,
     DEFAULT_RECOVERY_TIMEOUT,
@@ -49,7 +49,6 @@ from .const import (
     EVENT_DEVICE_RECOVERED,
     EVENT_DEVICE_RECOVERY_FAILED,
     SERVICE_REDISCOVER_UNAVAILABLE,
-    SERVICE_REINTERVIEW_DEVICE,
     ZIGBEE_INTEGRATION_DOMAINS,
 )
 
@@ -108,25 +107,6 @@ async def async_setup_entry(
             ): probatio.All(probatio.Coerce(float), probatio.Range(min=0)),
         },
         "async_rediscover_unavailable",
-    )
-    platform.async_register_entity_service(
-        SERVICE_REINTERVIEW_DEVICE,
-        {
-            probatio.Required(CONF_DEVICE_ID): str,
-            probatio.Optional(
-                CONF_REDISCOVER_TRIES,
-                default=DEFAULT_REDISCOVER_TRIES,
-            ): probatio.All(probatio.Coerce(int), probatio.Range(min=1)),
-            probatio.Optional(
-                CONF_REDISCOVER_DELAY,
-                default=DEFAULT_REDISCOVER_DELAY,
-            ): probatio.All(probatio.Coerce(float), probatio.Range(min=0)),
-            probatio.Optional(
-                CONF_RECOVERY_TIMEOUT,
-                default=DEFAULT_RECOVERY_TIMEOUT,
-            ): probatio.All(probatio.Coerce(int), probatio.Range(min=1)),
-        },
-        "async_reinterview_device",
     )
 
 
@@ -228,9 +208,12 @@ class ZigbeeWarningBinarySensor(BinarySensorEntity):
             self._async_update_from_states,
             timedelta(seconds=self._scan_interval),
         )
+        self._hass.data[DATA_MONITOR] = self
 
     async def async_will_remove_from_hass(self) -> None:
         """Clean up listeners."""
+        if self._hass.data.get(DATA_MONITOR) is self:
+            self._hass.data.pop(DATA_MONITOR)
         if self._cancel_interval:
             self._cancel_interval()
 

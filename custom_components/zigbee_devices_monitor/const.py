@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "zigbee_devices_monitor"
+DATA_MONITOR = f"{DOMAIN}_monitor"
 
 DEFAULT_NAME = "Zigbee Devices Warning"
 DEFAULT_UNAVAILABLE_TIMEOUT = 300
@@ -18,6 +19,7 @@ CONF_EXCLUDED_DEVICES = "excluded_devices"
 CONF_REDISCOVER_TRIES = "tries"
 CONF_REDISCOVER_DELAY = "delay"
 CONF_DEVICE_ID = "device_id"
+CONF_ZHA_ENTITY_ID = "zha_entity_id"
 CONF_RECOVERY_TIMEOUT = "recovery_timeout"
 CONF_DEVICE_DELAY = "device_delay"
 
